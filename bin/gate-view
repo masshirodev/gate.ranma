@@ -3,8 +3,11 @@
 # then says how it went and waits for enter. The gate itself runs in ranma
 # (ranma.spawn), not here, so closing this float leaves it running.
 #
-#   gate-view LOG STATUS NAME SOURCE COMMAND
+#   ranma popup -- gate-view LOG STATUS NAME SOURCE COMMAND
 log=$1 status=$2 name=$3 source=$4 cmd=$5
+
+# `ranma popup` keeps stdout as its answer; this draws on the float instead.
+exec >/dev/tty
 
 printf '\033]0;gate %s\007' "$name"
 printf '\033[1mgate\033[0m %s \033[2m(%s)\033[0m\n' "$name" "$source"

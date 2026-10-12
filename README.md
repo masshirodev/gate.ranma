@@ -16,7 +16,7 @@ Or by hand, as ranma loads any package under `pack/*/start/`:
 git clone https://github.com/masshirodev/gate.ranma ~/.config/ranma/pack/plugins/start/gate.ranma
 ```
 
-Needs: git, and the tools the gate itself runs (cargo, yarn/npm/pnpm/bun, go, ruff, pytest). GNU `tail` for the float.
+Needs: ranma 0.2.2 or newer (a `ranma popup` from a plugin's job), git, and the tools the gate itself runs (cargo, yarn/npm/pnpm/bun, go, ruff, pytest). GNU `tail` for the float.
 
 ## What it does
 
@@ -33,9 +33,8 @@ shows the float again) instead of starting a second.
 
 The gate runs in the repository's root with ranma's own environment, not the
 pane shell's: a PATH or virtualenv only that shell set is not seen; put it in
-the .ranma-gate. The float is the one `ranma open --float` opens, not
-`ranma popup`: that is for scripts in panes, and a plugin's processes do not
-know which ranma they run under.
+the .ranma-gate. The float is a `ranma popup` the plugin spawns as a job, so
+it opens without blocking ranma, over the pane the key was pressed in.
 
 The gate, the first that answers:
   1. a `.ranma-gate` file at the root: one shell command, or one per line,
@@ -57,7 +56,8 @@ and the commands table are require("gate").setup's (key = false binds none).
 When a gate ends, the event "user:gate_done" gets { name, root, ok, status,
 duration, pane }. Logs: $XDG_STATE_HOME/ranma/gate/<root>.log.
 
-ranma's plugin API: https://github.com/masshirodev/ranma/blob/main/doc/CONFIG.md ("Pane
+Needs ranma 0.2.2 or newer. ranma's plugin API:
+https://github.com/masshirodev/ranma/blob/main/doc/CONFIG.md ("Pane
 handles", "Timers and processes", "Hooks").
 ```
 

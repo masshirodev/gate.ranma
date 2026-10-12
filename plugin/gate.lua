@@ -10,9 +10,8 @@
 --
 -- The gate runs in the repository's root with ranma's own environment, not the
 -- pane shell's: a PATH or virtualenv only that shell set is not seen; put it in
--- the .ranma-gate. The float is the one `ranma open --float` opens, not
--- `ranma popup`: that is for scripts in panes, and a plugin's processes do not
--- know which ranma they run under.
+-- the .ranma-gate. The float is a `ranma popup` the plugin spawns as a job, so
+-- it opens without blocking ranma, over the pane the key was pressed in.
 --
 -- The gate, the first that answers:
 --   1. a `.ranma-gate` file at the root: one shell command, or one per line,
@@ -34,7 +33,8 @@
 -- When a gate ends, the event "user:gate_done" gets { name, root, ok, status,
 -- duration, pane }. Logs: $XDG_STATE_HOME/ranma/gate/<root>.log.
 --
--- ranma's plugin API: https://github.com/masshirodev/ranma/blob/main/doc/CONFIG.md ("Pane
+-- Needs ranma 0.2.2 or newer. ranma's plugin API:
+-- https://github.com/masshirodev/ranma/blob/main/doc/CONFIG.md ("Pane
 -- handles", "Timers and processes", "Hooks").
 
 ranma.option("gate.timeout", {
@@ -51,9 +51,6 @@ local gate, module_path = require("gate")
 -- require gives the file it loaded (Lua 5.4); bin/ is beside lua/.
 local VIEW = (module_path or package.searchpath("gate", package.path) or ""):gsub("lua/gate%.lua$", "bin/gate-view")
 local DIR = (os.getenv("XDG_STATE_HOME") or ((os.getenv("HOME") or "") .. "/.local/state")) .. "/ranma/gate"
-
--- The float is the viewer's exec pane; a rule floats it as it opens.
-ranma.rule { command = "*/bin/gate-view*", size = { 80, 70 } }
 
 -- root -> { job, name, source, cmd, pane, started, log, status, viewer }
 local runs = {}
@@ -77,15 +74,27 @@ local function badge(p, glyph, word, role)
 end
 
 local function viewer_shown(run)
+  -- Asked for and not open yet: the popup opens a moment after its job starts.
+  if pending == run.root then return true end
   local v = run.viewer and ranma.pane(run.viewer)
   return v ~= nil and v.visible
 end
 
+-- A job, so the popup does not block ranma; closing it ends only the job, not
+-- the gate, which is a job of its own.
 local function view(run)
   pending = run.root
-  ranma.action("exec sh " .. table.concat({
-    q(VIEW), q(run.log), q(run.status), q(run.name), q(run.source), q(run.shown or run.cmd),
-  }, " "))
+  ranma.spawn({
+    "ranma", "popup", "-W", "80", "-H", "70", "-t", "gate " .. run.name, "--",
+    "sh", VIEW, run.log, run.status, run.name, run.source, run.shown or run.cmd,
+  }, {
+    cwd = run.root,
+    on_exit = function(r)
+      -- Ended without its pane opening: nothing is pending any more.
+      if pending == run.root then pending = nil end
+      if r.error then ranma.notify("gate: the float did not open: " .. r.error) end
+    end,
+  })
 end
 
 local function files(root)

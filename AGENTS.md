@@ -2,8 +2,10 @@
 
 gate.ranma is a ranma plugin in Lua: `plugin/gate.lua` runs gates and shows
 them, `lua/gate.lua` decides which command is a repository's gate and holds
-`setup`, and `bin/gate-view` is the float that follows a run's log. The header
-comment of `plugin/gate.lua` is the reference that `README.md` repeats. ranma's
+`setup`, and `bin/gate-view` is what the float (a `ranma popup` spawned as a
+job) runs to follow a run's log. It draws on `/dev/tty`, as the popup keeps its
+stdout for an answer this plugin does not use. The header comment of
+`plugin/gate.lua` is the reference that `README.md` repeats. ranma's
 API is https://github.com/masshirodev/ranma/blob/main/doc/CONFIG.md
 (`ranma --dump-types` prints it as LuaLS annotations).
 
