@@ -47,6 +47,9 @@ ranma.option("gate.badges", {
 })
 
 local OWNER = "gate"
+-- Declared, so a title row can place this badge by name (badge:gate); a
+-- ranma without it shows it at `badges` as ever.
+if ranma.has and ranma.has("badge_owner") then ranma.badge_owner(OWNER) end
 local gate, module_path = require("gate")
 -- require gives the file it loaded (Lua 5.4); bin/ is beside lua/.
 local VIEW = (module_path or package.searchpath("gate", package.path) or ""):gsub("lua/gate%.lua$", "bin/gate-view")
